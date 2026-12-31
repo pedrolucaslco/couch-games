@@ -108,11 +108,30 @@ const f = await rodar(() => {
   const to = S.b.to || S.b.o;
   press(S, 0, 3);
   out.recebedor = S.hum[0] === to;
+  /* bola sobra para um boneco do time: assume sozinho, menos o goleiro */
+  const sobra = (goleiro) => {
+    S = go(1, false);
+    p = S.hum[0];
+    const q = S.pl.find((q) => q.t === p.t && q !== p && q.k === goleiro);
+    S.pl.forEach((o, i) => {
+      o.x = -6 + i;
+      o.y = 5;
+    });
+    q.x = goleiro ? -9 : 2;
+    q.y = 0;
+    Object.assign(S.b, { o: null, to: null, x: q.x, y: q.y, z: 0.17, vx: 0, vy: 0, vz: 0 });
+    FT.tick(1 / 60);
+    return [S.b.o === q, S.hum[0] === q];
+  };
+  out.sobra = sobra(false);
+  out.goleiro = sobra(true);
   return JSON.stringify(out);
 });
 confere('ninguém assume goleiro nem boneco ocupado', f.erradas === 0, f);
 confere('com a bola não troca', f.comBola, f);
 confere('depois do passe assume quem recebe', f.recebedor, f);
+confere('boneco do time com a bola passa a ser controlado', igual(f.sobra, [true, true]), f);
+confere('goleiro com a bola não é assumido', igual(f.goleiro, [true, false]), f);
 
 console.log('\nLavanderia');
 const l = await rodar(() => {

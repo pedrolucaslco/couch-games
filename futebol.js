@@ -198,6 +198,7 @@ const FT = (() => {
       p.a = k;
       shoot(p, 0.55, k);
     }
+    if (!S.demo && !p.h && !p.k && b.o === p) takeBall(p, o);
   }
   function rel(p, a, v, vz) {
     const b = S.b;
@@ -309,6 +310,47 @@ const FT = (() => {
     }
     return best;
   }
+  /* passa a pessoa de S.hum[i] para o boneco q */
+  function take(i, q) {
+    const p = S.hum[i],
+      h = p.h;
+    p.h = null;
+    p.ch = -1;
+    p.buf = 0;
+    p.th = 0;
+    p.tx = p.x;
+    p.ty = p.y;
+    p.hold = 0;
+    q.h = h;
+    q.ch = -1;
+    q.buf = 0;
+    q.st = 0;
+    q.arm = false;
+    q.nu = 0.45;
+    q.in = p.in;
+    p.in = null;
+    h.fp = q;
+    S.hum[i] = q;
+  }
+  /* bot ficou com a bola: assume quem passou ou, se não for o caso, a pessoa do time mais perto */
+  function takeBall(q, from) {
+    let i = from && from.t === q.t ? S.hum.indexOf(from) : -1;
+    if (i < 0) {
+      let m = 99;
+      S.hum.forEach((p, k) => {
+        const l = dst(p, q);
+        if (p.t === q.t && !p.h.lost && l < m) {
+          m = l;
+          i = k;
+        }
+      });
+    }
+    if (i < 0) return;
+    take(i, q);
+    /* o botão apertado neste quadro era para o boneco anterior */
+    if (q.in) q.in = { ...q.in, e: {} };
+    S.b.lastH = q.h;
+  }
   function change(i) {
     const p = S.hum[i],
       h = p.h;
@@ -331,23 +373,7 @@ const FT = (() => {
     h.seen = seen;
     h.chT = S.time;
     seen.push(q);
-    p.h = null;
-    p.ch = -1;
-    p.buf = 0;
-    p.th = 0;
-    p.tx = p.x;
-    p.ty = p.y;
-    p.hold = 0;
-    q.h = h;
-    q.ch = -1;
-    q.buf = 0;
-    q.st = 0;
-    q.arm = false;
-    q.nu = 0.45;
-    q.in = p.in;
-    p.in = null;
-    h.fp = q;
-    S.hum[i] = q;
+    take(i, q);
     play('join');
   }
   function slide(p) {

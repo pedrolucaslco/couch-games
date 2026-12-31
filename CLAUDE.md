@@ -49,7 +49,7 @@ Rodar `npm test` depois de qualquer mudança e `npm run simular` ao mexer em dif
 
 ## Decisões de jogo
 
-- Futebol: só dá para trocar para bonecos livres, nunca goleiro nem o de outra pessoa.
+- Futebol: só dá para trocar para bonecos livres, nunca goleiro nem o de outra pessoa. Quando um bot do time fica com a bola, a troca é automática: assume quem passou ou a pessoa mais perto.
 - Lavanderia: os clientes trazem as roupas; perto de um objeto aparece o nome dele; os ícones do pedido são os mesmos das estações.
 - FPS: barra de itens no HUD e dano flutuante em cada tiro.
 
