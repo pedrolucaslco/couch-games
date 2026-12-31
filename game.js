@@ -1604,6 +1604,88 @@ function txt(s, x, y, sz, c = '#ffeecb', al = 'left', b = false, max) {
   X.fillStyle = c;
   X.fillText(s, x, y, max);
 }
+/* ---------- botões do controle no HUD ---------- */
+/* a letra vai sempre escrita: a cor só ajuda. A, B, X e Y são redondos; o resto é uma pílula */
+const PADC = { A: '#2f8f3c', B: '#c9382e', X: '#2f6fc4', Y: '#a87708' };
+const glyphW = (k, u) => {
+  if (PADC[k]) return u * 1.3;
+  X.font = F(u * 0.85);
+  return Math.max(u * 1.3, X.measureText(k).width + u * 0.6);
+};
+function glyph(k, x, y, u) {
+  const w = glyphW(k, u),
+    h = u * 1.3;
+  X.fillStyle = PADC[k] || '#4a3a44';
+  X.beginPath();
+  X.roundRect(x, y - h / 2, w, h, PADC[k] ? h / 2 : u * 0.3);
+  X.fill();
+  X.lineWidth = Math.max(1, u * 0.09);
+  X.strokeStyle = '#ffeecb';
+  X.stroke();
+  X.font = F(u * 0.85);
+  X.textAlign = 'center';
+  X.textBaseline = 'middle';
+  X.fillStyle = '#fff';
+  X.fillText(k, x + w / 2, y + u * 0.05);
+  X.textBaseline = 'alphabetic';
+  return w;
+}
+/* itens [[botões], ação]; quebra em linhas até caber em max. x é o centro, ou a borda esquerda com left.
+   Desenha de baixo para cima a partir de bottom e devolve a altura ocupada */
+const LW = [],
+  LR = [];
+function legend(items, x, bottom, u, max, left) {
+  const gap = u * 0.8,
+    pad = u * 0.35,
+    lh = u * 1.65;
+  let rows = 1,
+    row = 0;
+  LR[0] = 0;
+  for (let i = 0; i < items.length; i++) {
+    const [keys, label] = items[i];
+    let w = 0;
+    for (const k of keys) w += glyphW(k, u) + u * 0.15;
+    X.font = F(u);
+    w += X.measureText(label).width + u * 0.15;
+    LW[i] = w;
+    if (row && row + gap + w > max - pad * 2) {
+      LR[rows++] = i;
+      row = 0;
+    }
+    row += (row ? gap : 0) + w;
+  }
+  LR[rows] = items.length;
+  const height = rows * lh + pad;
+  for (let r = 0; r < rows; r++) {
+    let w = -gap;
+    for (let i = LR[r]; i < LR[r + 1]; i++) w += LW[i] + gap;
+    let px = left ? x + pad : x - w / 2;
+    const y = bottom - height + pad / 2 + lh * (r + 0.5);
+    X.fillStyle = 'rgba(22,10,16,.82)';
+    X.fillRect(px - pad, y - lh / 2, w + pad * 2, lh);
+    for (let i = LR[r]; i < LR[r + 1]; i++) {
+      const [keys, label] = items[i];
+      let q = px;
+      for (const k of keys) q += glyph(k, q, y, u) + u * 0.15;
+      X.font = F(u);
+      X.textAlign = 'left';
+      X.textBaseline = 'middle';
+      X.fillStyle = '#ffeecb';
+      X.fillText(label, q + u * 0.15, y);
+      X.textBaseline = 'alphabetic';
+      px += LW[i] + gap;
+    }
+  }
+  return height;
+}
+const FPS_PAD = [
+  [['LS'], 'Andar'],
+  [['RS'], 'Virar'],
+  [['A', 'RT'], 'Atirar'],
+  [['X'], 'Trocar arma'],
+  [['Select'], 'Mapa'],
+  [['Start'], 'Pausa'],
+];
 let odd = 0;
 function draw() {
   if (!GX.ok) return;
@@ -1942,6 +2024,10 @@ function hud(p, c, r) {
     txt(wp.n, x + w - u * 0.6, y + h - u * 2.9 - pb, u, '#ffeecb', 'right');
   }
   if (!p.down) drawBag(p, bg);
+  if (p.dev[0] === 'g' && !p.down) {
+    const bottom = Math.min(bg.small ? bg.y - u * 1.6 : bg.y, by - u * 1.8) - 4;
+    legend(FPS_PAD, x + w / 2, bottom, clamp(u * 0.8, 10, 20), w * 0.92);
+  }
   /* mensagens */
   const top = y + pt + (t ? u * 4.6 : u * 1.7) + (bg.top || 0);
   if (G.boss && !G.boss.dead) {
@@ -2708,7 +2794,10 @@ function tip() {
       'Direcional escolhe, A, espaço ou Enter confirma.' +
       s;
   $('ltip').textContent =
-    'A entra e confirma, B sai, LB e RB mudam a fase' + (versus() ? ', Y muda de time' : '') + ', Start começa.' + s;
+    'A entra e confirma, B sai, LB e RB mudam a fase' +
+    (versus() ? ', Y muda de time' : '') +
+    ', Start começa, Select volta aos jogos.' +
+    s;
 }
 let rsT = 0;
 addEventListener('resize', () => {

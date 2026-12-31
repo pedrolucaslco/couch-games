@@ -1688,6 +1688,13 @@ const LV = (() => {
   const KIND = { W: 'lavar', D: 'secar', F: 'dobrar', E: 'entregar', T: 'lixo' },
     SN = ['suja', 'molhada', 'seca', 'dobrada', 'encolhida'],
     PLN = { w: 'branca', b: 'azul', r: 'vermelha' };
+  const PAD = [
+      [['LS'], 'Andar'],
+      [['A'], 'Pegar e soltar'],
+      [['X'], 'Ligar, dobrar, correr'],
+      [['Start'], 'Pausa'],
+    ],
+    PAD_SOLO = [...PAD.slice(0, 3), [['Y', 'LB'], 'Mudar de funcionário'], PAD[3]];
   const TAG = { kb1: ['Espaço', 'F'], kb2: ['Enter', 'Shift'] },
     key = (p, k) => {
       const d = p.h.dev;
@@ -1941,7 +1948,13 @@ const LV = (() => {
         X.fillStyle = c;
         X.fillRect(x - w / 2, y, w * clamp(v, 0, 1), u * 0.4);
       },
-      near = (t) => S.hum.some((p) => p.tg === t);
+      near = (t) => S.hum.some((p) => p.tg === t),
+      gp = S.hum.some((p) => p.h.dev[0] === 'g'),
+      /* rótulo da máquina, com o botão do controle que faz aquela ação */
+      action = (s, x, y, c) => {
+        txt(s, x, y, u, c, 'center');
+        if (gp) glyph('X', x - X.measureText(s).width / 2 - u * 1.6, y - u * 0.35, u);
+      };
     /* placas: cada máquina mostra o próprio ícone; roupa parada mostra a próxima etapa */
     for (const t of S.ti)
       if (t) {
@@ -1954,7 +1967,7 @@ const LV = (() => {
         else if (t.c === 'F' && t.t > 0 && t.it) bar(q[0], q[1] + z * 0.62, u * 2.4, t.t, STEP.dobrar.c);
         else if (!near(t)) {
           if (canStart(t)) {
-            if ((S.time * 2) & 1) txt('Ligar', q[0], q[1] - z * 0.65, u, '#ffd84a', 'center');
+            if ((S.time * 2) & 1) action('Ligar', q[0], q[1] - z * 0.65, '#ffd84a');
           } else if ((t.c === 'W' || t.c === 'D') && t.it)
             txt(
               t.idle > 5 ? 'Vai encolher!' : 'Pronto',
@@ -1965,14 +1978,8 @@ const LV = (() => {
               'center',
             );
           else if (t.c === 'F' && t.it)
-            txt(
-              t.it.st === 2 ? 'Dobrar' : 'Pronto',
-              q[0],
-              q[1] - z * 0.65,
-              u,
-              t.it.st === 2 ? '#e0c8ff' : '#57e0b0',
-              'center',
-            );
+            if (t.it.st === 2) action('Dobrar', q[0], q[1] - z * 0.65, '#e0c8ff');
+            else txt('Pronto', q[0], q[1] - z * 0.65, u, '#57e0b0', 'center');
         }
         if (t.c === 'C' && t.it && !near(t)) {
           const s = proj(S.cam, t.x, t.y, 1.25);
@@ -2170,7 +2177,9 @@ const LV = (() => {
       if (n > 0 && n < 4) txt(n, W / 2, H * 0.31, u * 3, '#ffeecb', 'center', 1);
     }
     if (S.msgT > 0) txt(S.msg, W / 2, H * 0.48, Math.min(u * 3, W * 0.075), '#ffeecb', 'center', 1, W * 0.94);
-    if (S.n === 1 && S.time < 14 && !tc && S.ph === 'on')
+    if (gp && S.ph !== 'fim')
+      legend(S.n === 1 ? PAD_SOLO : PAD, W / 2, H - env.b - 4, clamp(u * 0.85, 10, 20), W * 0.96);
+    if (S.n === 1 && S.time < 14 && !tc && !gp && S.ph === 'on')
       txt(
         'Sozinho? Y ou E alterna entre os dois funcionários',
         W / 2,

@@ -1480,6 +1480,15 @@ const FT = (() => {
       txt(S.msg, W / 2, H * 0.42, z, '#ffeecb', 'center', 1, W * 0.94);
       txt(S.sub, W / 2, H * 0.42 + z * 0.75, u * 1.4, '#ffd84a', 'center', 0, W * 0.92);
     }
+    /* com uma pessoa só no controle, a legenda acompanha quem está com a bola */
+    let gp = 0,
+      own = false;
+    for (const p of S.hum)
+      if (p.h.dev[0] === 'g') {
+        gp++;
+        own = b.o === p;
+      }
+    if (gp) legend(gp > 1 ? PAD : own ? PAD_BALL : PAD_FREE, W / 2, H - env.b - 4, clamp(u * 0.75, 10, 20), W * 0.96);
     for (const p of S.hum)
       if (p.h.dev[0] === 't') {
         const B_ = btns(p.h),
@@ -1521,6 +1530,16 @@ const FT = (() => {
       }
   }
 
+  const pad = (a, x) => [
+      [['LS'], 'Andar'],
+      [['A'], a],
+      [['X'], x],
+      [['Y', 'LB'], 'Mudar de jogador'],
+      [['Start'], 'Pausa'],
+    ],
+    PAD = pad('Chute ou carrinho', 'Passe ou correr'),
+    PAD_BALL = pad('Chute (segure: forte)', 'Passe'),
+    PAD_FREE = pad('Carrinho', 'Correr');
   /* ---------- fluxo ---------- */
   function teams() {
     const n = lobby.length;

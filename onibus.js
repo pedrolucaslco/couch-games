@@ -1768,10 +1768,23 @@ const BS = (() => {
       txt(g[d], px + u * 1.5, py + u * 1.35, u * 0.9, '#ffeecb');
       px += u * 2.5;
     }
+    /* botões do controle: ficam à esquerda, sem cobrir o mapa */
+    let lg = 0;
+    if (p.h.dev[0] === 'g') {
+      const mw = Math.min(w, h) >= 230 ? (S.l.nx * P + 3) * clamp((Math.min(w, h) * 0.3) / (S.l.nx * P), 1.7, 5) : 0;
+      lg = legend(
+        S.l.free ? PAD_FREE : PAD,
+        x + u * 0.5,
+        y + h - 4 - (y + h > H - 4 ? env.b : 0),
+        clamp(u * 0.8, 10, 20),
+        w - mw - u * 1.8,
+        true,
+      );
+    }
     /* conforto */
     const cw = u * 6.6,
       cx = tc ? bx + u * 1.9 : x + w / 2 - cw / 2 + u,
-      cy = tc ? py + u * 2.9 : y + h - u * 1.5 - (y + h > H - 4 ? env.b : 0),
+      cy = tc ? py + u * 2.9 : y + h - u * 1.5 - (y + h > H - 4 ? env.b : 0) - lg,
       m = p.cf > 65 ? 1 : p.cf > 32 ? 0 : -1;
     X.fillStyle = 'rgba(22,10,16,.85)';
     X.fillRect(cx - 3, cy - 3, cw + 6, u * 0.75 + 6);
@@ -1851,6 +1864,15 @@ const BS = (() => {
       X.restore();
     }
   }
+  const pad = (y) => [
+      [['LS'], 'Virar'],
+      [['A', 'RT'], 'Acelera'],
+      [['X'], 'Freio'],
+      [['Y'], y],
+      [['Start'], 'Pausa'],
+    ],
+    PAD = pad('Buzina'),
+    PAD_FREE = pad('Buzina e destino');
   function face2(x, y, q, m) {
     X.fillStyle = m > 0 ? '#35c48a' : m === 0 ? '#f2b632' : '#ff5b45';
     X.beginPath();
