@@ -10,6 +10,7 @@ const ARQUIVOS = [
   'futebol.js',
   'lavanderia.js',
   'onibus.js',
+  'volante.js',
   'stats.js',
   'app.js',
   'manifest.webmanifest',

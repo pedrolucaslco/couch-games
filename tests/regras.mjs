@@ -409,4 +409,59 @@ confere('segue para o próximo ponto', b.saiuPara === 'escola', b.saiuPara);
 confere('freada brusca tira conforto', b.freadaBrusca < 95, b.freadaBrusca);
 confere('só o vermelho pune', b.verde === 0 && b.vermelho === 1, [b.verde, b.vermelho]);
 confere('disputa termina com vencedor', b.fim[0] === 'res' && b.fim[1] === 'Deu Tomate!', b.fim);
+console.log('\nTodos no Volante');
+const v = await rodar(() => {
+  MODE = 'car';
+  const o = { divisao: [], fases: [] };
+  for (let n = 1; n <= 8; n++) {
+    const r = CR.roles(n, 0);
+    const todas = new Set(r.flat());
+    /* cada função tem um dono só e ninguém fica sem nada */
+    o.divisao.push(
+      r.every((s) => s.length) && todas.size === r.flat().length && 'EDFBHT'.split('').every((k) => todas.has(k)),
+    );
+  }
+  o.gira = CR.roles(2, 0)[0].join() === CR.roles(2, 1)[1].join();
+  /* o piloto automático precisa conseguir terminar as três fases */
+  for (let q = 0; q < 3; q++) {
+    CR.setup(q, [], true);
+    const S = CR.S;
+    let max = 0,
+      t = 0;
+    for (; t < 60 * 240 && max < S.len - 3; t++) {
+      CR.tick(1 / 60);
+      max = Math.max(max, S.car.s);
+    }
+    o.fases.push([Math.round(max), Math.round(S.len), Math.round(t / 60), S.hits]);
+  }
+  /* uma função em cada controle: os dois precisam agir para o carro acelerar e virar */
+  const P = () => ({ axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+  window.__pads = [P(), P()];
+  lobby.length = 0;
+  lobby.push({ dev: 'gp0', c: 0, pts: 0 }, { dev: 'gp1', c: 1, pts: 0 });
+  CR.setup(0, lobby, false);
+  const S = CR.S;
+  S.ph = 'on';
+  const [a, b] = S.hum;
+  o.funcoes = [a.set.join(''), b.set.join('')];
+  window.__pads[1].buttons[0].pressed = true; /* A da segunda pessoa: acelerador */
+  window.__pads[0].buttons[0].pressed = true; /* A da primeira: não é dela */
+  for (let i = 0; i < 30; i++) CR.tick(1 / 60);
+  o.anda = S.car.v > 1 && !a.on.F && b.on.F;
+  window.__pads[0].axes[0] = -1;
+  const antes = S.car.a;
+  for (let i = 0; i < 20; i++) CR.tick(1 / 60);
+  o.vira = S.car.a < antes;
+  return JSON.stringify(o);
+});
+confere('cada função tem um dono, de 1 a 8 pessoas', v.divisao.every(Boolean), v);
+confere('as funções giram entre as pessoas', v.gira, v);
+confere(
+  'as três fases dão para terminar',
+  v.fases.every(([m, l]) => m >= l - 3),
+  v.fases,
+);
+confere('cada botão só vale para quem tem a função', v.anda && v.vira, v);
+console.log('     [alcançado, total, segundos, batidas]', JSON.stringify(v.fases));
+
 fim();
