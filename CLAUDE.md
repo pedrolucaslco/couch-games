@@ -14,6 +14,7 @@ Scripts comuns, em escopo global e **nesta ordem** no `index.html`:
 | `lavanderia.js` | `LV` | Lavanderia (`lav`) |
 | `onibus.js` | `BS` | Ônibus (`bus`) |
 | `volante.js` | `CR` | Todos no Volante (`car`) |
+| `corrida.js` | `PT` | Pé na Tábua, corrida (`run`) |
 | `stats.js` | `ST` | Painel de desempenho: desligado, só FPS, completo |
 | `app.js` | nenhum | PWA: registra o `sw.js`, botão e janela "Instalar app" |
 
@@ -25,7 +26,7 @@ HUD em canvas 2D por cima do WebGL. Menus em HTML. O CSS fica todo no `index.htm
 - **Entrada**: `read(dev)` devolve os comandos de um dispositivo: `kb1`, `kb2`, `gp0`…, `t1` a `t4`. `padMap` trata controles fora do padrão.
 - **Interface dos jogos** (`EXT`), usada por todos menos o `fps`: `tick(dt)`, `draw()`, `begin(fase)`, `retry()`, `next()`, `demo(fase)`, `scene(ret)`, `view(w,h)`, `hum`, `S` (estado). Jogos com estrelas também têm `best` e `locked(fase)`.
 - **Resolução adaptativa** no `frame()`: baixa quando pesa e desfaz se duas reduções não ajudarem.
-- **Salvos** no `localStorage`, sempre com `try/catch`: `lavanderia-estrelas`, `onibus-estrelas`, `volante-estrelas`, `stats-nivel`.
+- **Salvos** no `localStorage`, sempre com `try/catch`: `lavanderia-estrelas`, `onibus-estrelas`, `volante-estrelas`, `corrida-estrelas`, `stats-nivel`.
 
 ## Adicionar um jogo
 
@@ -55,6 +56,7 @@ Rodar `npm test` depois de qualquer mudança e `npm run simular` ao mexer em dif
 - Futebol: só dá para trocar para bonecos livres, nunca goleiro nem o de outra pessoa. Quando um bot do time fica com a bola, a troca é automática: assume quem passou ou a pessoa mais perto.
 - Lavanderia: os clientes trazem as roupas; perto de um objeto aparece o nome dele; os ícones do pedido são os mesmos das estações.
 - Volante: um carro e uma tela só. Cada função tem um dono (`SPLIT`, de 1 a 8 pessoas) e elas passam para o lado a cada fase. Até 6, a ré fica no freio. Toda fase precisa ser terminável pelo piloto automático (`npm test`).
+- Corrida: a pista é uma linha (distância e posição lateral); as curvas só entortam o desenho e empurram o carro. Cada pessoa pega os próprios itens.
 - FPS: barra de itens no HUD e dano flutuante em cada tiro.
 
 ## Ainda não verificado

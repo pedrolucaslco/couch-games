@@ -9,6 +9,7 @@ Hub de minigames para 1 a 8 pessoas na mesma tela, direto no navegador. Sem imag
 | Linha Doida | Ônibus arcade, tela dividida, juntos ou em disputa | 3 |
 | Futebol do Barulho | 4 contra 4 mais goleiros, juntos ou em times | 3 |
 | Todos no Volante | Um carro só: cada pessoa cuida de um comando | 3 |
+| Pé na Tábua | Corrida arcade em tela dividida, com itens | 3 |
 
 ## Rodar
 

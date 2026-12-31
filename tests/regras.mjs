@@ -464,4 +464,64 @@ confere(
 confere('cada botão só vale para quem tem a função', v.anda && v.vira, v);
 console.log('     [alcançado, total, segundos, batidas]', JSON.stringify(v.fases));
 
+console.log('\nPé na Tábua');
+const c = await rodar(() => {
+  MODE = 'run';
+  const P = () => ({ axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+  const o = { pistas: [] };
+  for (let q = 0; q < 3; q++) {
+    window.__pads = [P()];
+    lobby.length = 0;
+    lobby.push({ dev: 'gp0', c: 0, pts: 0 });
+    PT.setup(q, lobby, false);
+    state = 'play';
+    const S = PT.S,
+      p = S.hum[0],
+      pad = window.__pads[0];
+    S.ph = 'on';
+    let t = 0;
+    /* piloto de teste: acelera e vai atrás do próximo item */
+    for (; t < 60 * 200 && !p.end && S.ph === 'on'; t++) {
+      const n = S.items.findIndex((i, k) => i.s > p.s + 1 && !p.got.has(k)),
+        alvo = n < 0 ? 0 : S.items[n].x;
+      pad.buttons[0].pressed = true;
+      pad.axes[0] = clamp((alvo - p.x) * 0.9, -1, 1);
+      pad.buttons[1].pressed = p.turbo > 0 && p.tb <= 0 && t % 90 === 0;
+      PT.tick(1 / 60);
+    }
+    o.pistas.push({
+      chegou: !!p.end,
+      lugar: p.place,
+      seg: Math.round(t / 60),
+      moedas: p.coins,
+      gas: Math.round(p.fuel),
+    });
+  }
+  /* turbo gasta uma carga e passa da velocidade normal */
+  PT.setup(0, lobby, false);
+  const S = PT.S,
+    p = S.hum[0],
+    pad = window.__pads[0];
+  S.ph = 'on';
+  S.cars.filter((o) => o !== p).forEach((o) => (o.s += 500));
+  pad.axes[0] = 0;
+  pad.buttons[0].pressed = true;
+  pad.buttons[1].pressed = true;
+  for (let i = 0; i < 110; i++) PT.tick(1 / 60);
+  o.turbo = [p.turbo, Math.round(p.v)];
+  return JSON.stringify(o);
+});
+confere(
+  'as três pistas dão para terminar',
+  c.pistas.every((p) => p.chegou),
+  c.pistas,
+);
+confere(
+  'itens são recolhidos no caminho',
+  c.pistas.every((p) => p.moedas > 10),
+  c.pistas,
+);
+confere('turbo gasta a carga e acelera mais', c.turbo[0] === 0 && c.turbo[1] > 33, c.turbo);
+console.log('    ', JSON.stringify(c.pistas));
+
 fim();

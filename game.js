@@ -2153,6 +2153,7 @@ const FASES = {
   lav: ['Trouxa', 'Dobra', 'Vermelho', 'Mar', 'Esteira', 'Lados'],
   bus: ['Bairro', 'Centro', 'Rush'],
   car: ['Bairro', 'Obra', 'Ponte'],
+  run: ['Litoral', 'Serra', 'Sertão'],
 };
 /* jogos de tela única expõem a mesma interface: tick, draw, begin, retry, next, demo, scene, view, hum, S */
 const EXT = {
@@ -2168,10 +2169,13 @@ const EXT = {
     get car() {
       return CR;
     },
+    get run() {
+      return PT;
+    },
   },
   ext = () => (MODE && MODE !== 'fps' ? EXT[MODE] : null);
 /* jogos com estrelas que liberam as próximas fases */
-const prog = () => (MODE === 'lav' ? LV : MODE === 'bus' ? BS : MODE === 'car' ? CR : null);
+const prog = () => (MODE === 'lav' ? LV : MODE === 'bus' ? BS : MODE === 'car' ? CR : MODE === 'run' ? PT : null);
 const lockd = (l) => !!prog() && prog().locked(l);
 function fases() {
   const b = $('fases');
@@ -2258,61 +2262,73 @@ function mode(m) {
   $('lobby').classList.toggle('fut', f);
   const la = m === 'lav',
     bu = m === 'bus',
-    ca = m === 'car';
-  $('lobby').classList.toggle('lav', la || bu || ca);
-  $('ttl').innerHTML = ca
-    ? 'Todos no<br>Volante'
-    : bu
-      ? 'Linha<br>Doida'
-      : la
-        ? 'Lavanderia<br>Turbulenta'
-        : f
-          ? 'Futebol<br>do Barulho'
-          : 'Revolta<br>dos Eletros';
-  $('sub').textContent = ca
-    ? 'Um carro só. Cada pessoa cuida de uma parte: virar, acelerar, frear, buzinar.'
-    : bu
-      ? 'Cada um no seu ônibus, na mesma cidade. Pare na baia, leve o pessoal e dirija macio.'
-      : la
-        ? 'Os clientes deixam a roupa no balcão. Lave, seque, dobre e devolva a tempo.'
-        : f
-          ? 'Quatro contra quatro, sem falta e sem lateral. O computador completa os times.'
-          : 'A casa inteira ligou sozinha. Pegue o secador e desligue todo mundo.';
+    ca = m === 'car',
+    ru = m === 'run';
+  $('lobby').classList.toggle('lav', la || bu || ca || ru);
+  $('ttl').innerHTML = ru
+    ? 'Pé na<br>Tábua'
+    : ca
+      ? 'Todos no<br>Volante'
+      : bu
+        ? 'Linha<br>Doida'
+        : la
+          ? 'Lavanderia<br>Turbulenta'
+          : f
+            ? 'Futebol<br>do Barulho'
+            : 'Revolta<br>dos Eletros';
+  $('sub').textContent = ru
+    ? 'Corrida até o horizonte. Ultrapasse, pegue turbo e moedas e não fique sem gasolina.'
+    : ca
+      ? 'Um carro só. Cada pessoa cuida de uma parte: virar, acelerar, frear, buzinar.'
+      : bu
+        ? 'Cada um no seu ônibus, na mesma cidade. Pare na baia, leve o pessoal e dirija macio.'
+        : la
+          ? 'Os clientes deixam a roupa no balcão. Lave, seque, dobre e devolva a tempo.'
+          : f
+            ? 'Quatro contra quatro, sem falta e sem lateral. O computador completa os times.'
+            : 'A casa inteira ligou sozinha. Pegue o secador e desligue todo mundo.';
   fases();
-  const H = ca
+  const H = ru
     ? [
-        'As funções são divididas entre vocês. A tela mostra o seu botão; com uma função só, A também vale.',
-        'A e D viram, W acelera, S freia e dá ré, E buzina, F liga o turbo.',
-        'Setas viram, aceleram e freiam, ponto buzina, Shift direito liga o turbo.',
-        'Botões grandes nos cantos, um canto por pessoa. Até 4 no mesmo iPad.',
+        'Analógico vira. A acelera, X freia, B ou Y liga o turbo.',
+        'A e D viram, W ou espaço acelera, S freia, E ou F liga o turbo.',
+        'Setas viram, aceleram e freiam, ponto ou Shift direito liga o turbo.',
+        'O carro acelera sozinho. Volante na esquerda, turbo e freio na direita.',
       ]
-    : bu
+    : ca
       ? [
-          'Analógico vira. A acelera, X freia e dá ré, Y buzina e troca o destino.',
-          'WASD dirige. Espaço acelera, F freia, E buzina e troca o destino.',
-          'Setas dirigem. Enter acelera, Shift direito freia, ponto buzina e troca o destino.',
-          'Volante na esquerda, pedais na direita. Até 4 pessoas no mesmo iPad.',
+          'As funções são divididas entre vocês. A tela mostra o seu botão; com uma função só, A também vale.',
+          'A e D viram, W acelera, S freia e dá ré, E buzina, F liga o turbo.',
+          'Setas viram, aceleram e freiam, ponto buzina, Shift direito liga o turbo.',
+          'Botões grandes nos cantos, um canto por pessoa. Até 4 no mesmo iPad.',
         ]
-      : la
+      : bu
         ? [
-            'Analógico anda. A pega e solta, X liga a máquina, dobra ou corre.',
-            'WASD anda, espaço pega e solta, F liga, dobra ou corre.',
-            'Setas andam, Enter pega e solta, Shift direito liga, dobra ou corre.',
-            'Esquerda anda, dois botões na direita. Sozinho, "Mudar" alterna entre dois funcionários.',
+            'Analógico vira. A acelera, X freia e dá ré, Y buzina e troca o destino.',
+            'WASD dirige. Espaço acelera, F freia, E buzina e troca o destino.',
+            'Setas dirigem. Enter acelera, Shift direito freia, ponto buzina e troca o destino.',
+            'Volante na esquerda, pedais na direita. Até 4 pessoas no mesmo iPad.',
           ]
-        : f
+        : la
           ? [
-              'A chuta ou dá carrinho, X passa ou corre, Y ou LB muda de jogador. Segure A para chutar forte.',
-              'WASD anda, espaço chuta ou dá carrinho, F passa ou corre, E muda de jogador.',
-              'Setas andam, Enter chuta ou dá carrinho, Shift direito passa ou corre, ponto muda de jogador.',
-              'Esquerda anda, três botões na direita. No iPad, uma pessoa de cada lado.',
+              'Analógico anda. A pega e solta, X liga a máquina, dobra ou corre.',
+              'WASD anda, espaço pega e solta, F liga, dobra ou corre.',
+              'Setas andam, Enter pega e solta, Shift direito liga, dobra ou corre.',
+              'Esquerda anda, dois botões na direita. Sozinho, "Mudar" alterna entre dois funcionários.',
             ]
-          : [
-              'Analógicos andam e viram. A ou RT atira, X troca de arma.',
-              'WASD anda, espaço atira, F ou 1 a 3 troca. Clique na tela para mirar com o mouse.',
-              'Setas andam e viram, Enter atira, Shift direito troca.',
-              'Esquerda anda, direita vira. Até 4 pessoas no mesmo iPad.',
-            ];
+          : f
+            ? [
+                'A chuta ou dá carrinho, X passa ou corre, Y ou LB muda de jogador. Segure A para chutar forte.',
+                'WASD anda, espaço chuta ou dá carrinho, F passa ou corre, E muda de jogador.',
+                'Setas andam, Enter chuta ou dá carrinho, Shift direito passa ou corre, ponto muda de jogador.',
+                'Esquerda anda, três botões na direita. No iPad, uma pessoa de cada lado.',
+              ]
+            : [
+                'Analógicos andam e viram. A ou RT atira, X troca de arma.',
+                'WASD anda, espaço atira, F ou 1 a 3 troca. Clique na tela para mirar com o mouse.',
+                'Setas andam e viram, Enter atira, Shift direito troca.',
+                'Esquerda anda, direita vira. Até 4 pessoas no mesmo iPad.',
+              ];
   $('how')
     .querySelectorAll('span')
     .forEach((e, i) => (e.textContent = H[i]));
@@ -2552,6 +2568,14 @@ const GAMES = [
     kt: '#ffffff',
   },
   {
+    id: 'run',
+    n: 'Pé na Tábua',
+    d: 'Corrida arcade até o horizonte, com turbo, moedas e gasolina pelo caminho.',
+    m: '1 a 8 pessoas, cada uma no seu carro',
+    k: '#d8439a',
+    kt: '#ffffff',
+  },
+  {
     id: 'fut',
     n: 'Futebol do Barulho',
     d: 'Quatro contra quatro em três quadras, sem falta e sem lateral.',
@@ -2697,6 +2721,7 @@ function openGame(i) {
   LV.view(0);
   BS.view(0);
   CR.view(0);
+  PT.view(0);
   state = 'lobby';
   mode(GAMES[i].id);
   show('lobby');

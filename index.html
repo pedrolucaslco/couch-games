@@ -5,7 +5,7 @@
     <title>Jogos de sofá</title>
     <meta
       name="description"
-      content="Jogos de sofá: um hub de minigames para 1 a 8 pessoas na mesma tela. A tela inicial tem um cartão por jogo, com a partida rodando ao vivo. Revolta dos Eletros é um jogo de tiro em primeira pessoa (FPS) em tela dividida, com 3 fases. Futebol do Barulho é um futebol arcade 4 contra 4 em 3 quadras. Lavanderia Turbulenta é um cooperativo de pedidos contra o tempo, com 6 fases: lavar, secar, dobrar e entregar. Linha Doida é um jogo de dirigir ônibus arcade em tela dividida, com rotas, pontos, passageiros, trânsito e semáforos em 3 fases. Todos no Volante é um cooperativo de um carro só, em que as funções são divididas entre as pessoas, em 3 fases. Visual 3D simples com contornos; funciona com gamepad, teclado e toque."
+      content="Jogos de sofá: um hub de minigames para 1 a 8 pessoas na mesma tela. A tela inicial tem um cartão por jogo, com a partida rodando ao vivo. Revolta dos Eletros é um jogo de tiro em primeira pessoa (FPS) em tela dividida, com 3 fases. Futebol do Barulho é um futebol arcade 4 contra 4 em 3 quadras. Lavanderia Turbulenta é um cooperativo de pedidos contra o tempo, com 6 fases: lavar, secar, dobrar e entregar. Linha Doida é um jogo de dirigir ônibus arcade em tela dividida, com rotas, pontos, passageiros, trânsito e semáforos em 3 fases. Todos no Volante é um cooperativo de um carro só, em que as funções são divididas entre as pessoas, em 3 fases. Pé na Tábua é uma corrida arcade em tela dividida, com itens para pegar, em 3 pistas. Visual 3D simples com contornos; funciona com gamepad, teclado e toque."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
     <meta name="theme-color" content="#0f6f6b" />
@@ -204,6 +204,12 @@
         width: 100%;
         max-width: 1400px;
         margin-inline: auto;
+      }
+      /* com espaço, os seis cartões ficam em duas linhas iguais */
+      @media (min-width: 900px) and (min-height: 600px) {
+        #cards {
+          grid-template-columns: repeat(3, 1fr);
+        }
       }
       .card {
         position: relative;
@@ -838,6 +844,7 @@
     <script src="lavanderia.js"></script>
     <script src="onibus.js"></script>
     <script src="volante.js"></script>
+    <script src="corrida.js"></script>
     <script src="stats.js"></script>
     <script src="app.js"></script>
   </body>

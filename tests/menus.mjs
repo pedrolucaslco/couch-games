@@ -62,6 +62,7 @@ const liberar = () => {
   LV.best.fill(1);
   BS.best.fill(1);
   CR.best.fill(1);
+  PT.best.fill(1);
   fases();
 };
 
@@ -156,7 +157,7 @@ const ck = async (nome, f) => {
   confere(nome, f(e), e);
 };
 
-for (const m of ['fps', 'lav', 'bus', 'car', 'fut']) {
+for (const m of ['fps', 'lav', 'bus', 'car', 'run', 'fut']) {
   await ate(`[data-g=${m}]`);
   await apertar('A');
   await ck(`${m}: A abre e entra`, (e) => e.state === 'lobby' && e.MODE === m && e.n === 1);
