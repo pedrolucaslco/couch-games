@@ -1,0 +1,17 @@
+{
+  "name": "jogos-de-sofa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hub de minigames de sofá para 1 a 8 pessoas, direto no navegador",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -l 3000 .",
+    "test": "npm run test:regras && npm run test:menus",
+    "test:regras": "node tests/regras.mjs",
+    "test:menus": "node tests/menus.mjs",
+    "simular": "node tests/simulacoes.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
