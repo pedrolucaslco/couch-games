@@ -2683,9 +2683,11 @@ let CUR = null,
 const rep = {};
 const NAV_BOX = { hub: 'hub', lobby: 'lobby', pause: 'pause', res: 'res' };
 /* tela cheia fica de fora porque o navegador só aceita esse pedido por clique, toque ou tecla */
+/* janela aberta por cima da tela: a navegação fica presa nela */
+const modal = () => document.querySelector('.modal:not([hidden])');
 const navItems = () =>
   state in NAV_BOX
-    ? [...$(NAV_BOX[state]).querySelectorAll('button')].filter(
+    ? [...(modal() || $(NAV_BOX[state])).querySelectorAll('button')].filter(
         (b) =>
           !b.disabled &&
           !b.classList.contains('slot') &&
@@ -2695,7 +2697,10 @@ const navItems = () =>
           b.getClientRects().length,
       )
     : [];
-const navHome = () => (state === 'hub' ? GAMES[foc].el : $({ lobby: 'go', pause: 'cont', res: 'next' }[state]));
+const navHome = () => {
+  if (modal()) return navItems()[0];
+  return state === 'hub' ? GAMES[foc].el : $({ lobby: 'go', pause: 'cont', res: 'next' }[state]);
+};
 function setCur(e, quiet) {
   if (CUR && CUR !== e) CUR.classList.remove('cur');
   CUR = e;
@@ -2818,6 +2823,11 @@ function menus() {
       any = EK.some((k) => e[k]);
     if (any) padOn(true);
     if (st === 'hub') {
+      const m = modal();
+      if (m && e.b) {
+        m.hidden = true;
+        continue;
+      }
       navDir(d, i);
       if (e.a || (g && e.start)) {
         audio();

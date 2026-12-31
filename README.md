@@ -19,6 +19,10 @@ Qualquer servidor de arquivos estáticos também serve, como `python3 -m http.se
 
 Para jogar em outro aparelho, hospede com **HTTPS** (GitHub Pages, Netlify, Cloudflare Pages). Os navegadores podem não liberar os gamepads em endereço `http://` que não seja `localhost`.
 
+## Instalar como aplicativo
+
+O botão **Instalar app**, na tela inicial, mostra os passos para Android e iOS. Depois da primeira visita o jogo abre também sem internet. A instalação e o modo sem internet exigem HTTPS ou `localhost`.
+
 ## Controles
 
 Até 8 pessoas, misturando gamepads, dois jogadores no teclado e até 4 por toque no mesmo aparelho. As teclas de cada jogo aparecem na tela de jogadores.

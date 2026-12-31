@@ -7,7 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
-const TIPO = { '.html': 'text/html', '.js': 'text/javascript' };
+const TIPO = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+};
 
 export const servidor = () =>
   new Promise((ok) => {

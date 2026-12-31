@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "start": "npx --yes serve -l 3000 .",
-    "test": "npm run test:regras && npm run test:menus",
+    "test": "npm run test:regras && npm run test:menus && npm run test:pwa",
     "test:regras": "node tests/regras.mjs",
     "test:menus": "node tests/menus.mjs",
+    "test:pwa": "node tests/pwa.mjs",
     "simular": "node tests/simulacoes.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

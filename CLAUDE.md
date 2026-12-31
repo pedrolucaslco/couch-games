@@ -14,6 +14,7 @@ Scripts comuns, em escopo global e **nesta ordem** no `index.html`:
 | `lavanderia.js` | `LV` | Lavanderia (`lav`) |
 | `onibus.js` | `BS` | Ônibus (`bus`) |
 | `stats.js` | `ST` | Painel de desempenho: desligado, só FPS, completo |
+| `app.js` | nenhum | PWA: registra o `sw.js`, botão e janela "Instalar app" |
 
 HUD em canvas 2D por cima do WebGL. Menus em HTML. O CSS fica todo no `index.html`.
 
@@ -34,7 +35,8 @@ HUD em canvas 2D por cima do WebGL. Menus em HTML. O CSS fica todo no `index.htm
 
 ## Convenções
 
-- Sem imagens, bibliotecas ou build. Única busca externa: fontes do Google, com alternativa do sistema.
+- Sem imagens no jogo, bibliotecas ou build. As exceções são os ícones do app em `icones/` (os PNG saem de `icone.svg`). Única busca externa: fontes do Google, com alternativa do sistema.
+- Arquivo novo que o jogo carrega precisa entrar em `ARQUIVOS` no `sw.js`, senão falta quando não há internet.
 - Textos curtos em pt-BR. O jogador nunca deve depender só de cor: usar também ícone ou nome.
 - Todo menu precisa funcionar só com o controle. `npm run test:menus` confere em 5 tamanhos de tela.
 - Toda ação nova precisa mostrar o botão do controle: nos menus, `data-gp` no botão HTML; no jogo, a `legend()` de `game.js` (só para quem joga de controle).
@@ -64,4 +66,3 @@ Rodar `npm test` depois de qualquer mudança e `npm run simular` ao mexer em dif
 - Ônibus: fases Praia, Chuva e Noite de festa.
 - Lavanderia: pedidos com etapas variadas.
 - Ranking geral somando os jogos, hoje cada partida tem o seu.
-- Aplicativo instalável (PWA), com fontes locais para jogar sem internet.

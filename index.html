@@ -8,6 +8,14 @@
       content="Jogos de sofá: um hub de minigames para 1 a 8 pessoas na mesma tela. A tela inicial tem um cartão por jogo, com a partida rodando ao vivo. Revolta dos Eletros é um jogo de tiro em primeira pessoa (FPS) em tela dividida, com 3 fases. Futebol do Barulho é um futebol arcade 4 contra 4 em 3 quadras. Lavanderia Turbulenta é um cooperativo de pedidos contra o tempo, com 6 fases: lavar, secar, dobrar e entregar. Linha Doida é um jogo de dirigir ônibus arcade em tela dividida, com rotas, pontos, passageiros, trânsito e semáforos em 3 fases. Visual 3D simples com contornos; funciona com gamepad, teclado e toque."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#0f6f6b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Jogos de sofá" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;700&display=swap"
@@ -312,11 +320,82 @@
       <header>
         <h1>Jogos de sofá</h1>
         <button data-snd>Som: ligado</button><button data-stats>Stats: desligado</button
-        ><button id="full">Tela cheia</button>
+        ><button id="instalar">Instalar app</button><button id="full">Tela cheia</button>
       </header>
       <div id="cards"></div>
       <p id="tip"></p>
     </main>
+
+    <style>
+      #install {
+        z-index: 5;
+        background: rgba(29, 15, 22, 0.97);
+        align-items: center;
+        justify-content: safe center;
+        gap: 14px;
+      }
+      #install h2 {
+        font-size: clamp(26px, 4.5vw, 44px);
+        text-align: center;
+      }
+      #install p {
+        margin: 0;
+        max-width: 760px;
+        text-align: center;
+      }
+      #passos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+        gap: 12px;
+        width: min(760px, 100%);
+      }
+      #passos section {
+        background: #3a2430;
+        border-radius: 8px;
+        padding: 12px 16px;
+      }
+      #passos h3 {
+        margin: 0 0 6px;
+        color: var(--mustard);
+      }
+      #passos ol {
+        margin: 0;
+        padding-left: 1.3em;
+      }
+      #aviso:empty {
+        display: none;
+      }
+    </style>
+    <section id="install" class="over modal" hidden role="dialog" aria-modal="true" aria-labelledby="inst-t">
+      <h2 id="inst-t">Instalar o app</h2>
+      <p>O jogo ganha um ícone, abre em tela cheia e funciona sem internet.</p>
+      <div class="row" style="justify-content: center">
+        <button class="go" id="agora" hidden>Instalar agora</button>
+        <button class="fase" id="fechar" data-gp="B">Fechar</button>
+      </div>
+      <p id="aviso" role="status"></p>
+      <div id="passos">
+        <section id="p-android">
+          <h3>Android (Chrome)</h3>
+          <ol>
+            <li>Toque no menu <b>⋮</b>, no canto de cima.</li>
+            <li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+            <li>Confirme em <b>Instalar</b>.</li>
+          </ol>
+        </section>
+        <section id="p-ios">
+          <h3>iPhone e iPad (Safari)</h3>
+          <ol>
+            <li>
+              Toque em <b>Compartilhar</b> (quadrado com seta para cima). Se não aparecer, toque antes em <b>⋯</b>.
+            </li>
+            <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+            <li>Se houver a opção <b>Abrir como app da web</b>, deixe ligada e toque em <b>Adicionar</b>.</li>
+          </ol>
+        </section>
+      </div>
+      <p>No computador, use o ícone de instalar na barra de endereço do Chrome ou do Edge.</p>
+    </section>
 
     <style>
       #lobby {
@@ -759,5 +838,6 @@
     <script src="lavanderia.js"></script>
     <script src="onibus.js"></script>
     <script src="stats.js"></script>
+    <script src="app.js"></script>
   </body>
 </html>
