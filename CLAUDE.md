@@ -38,7 +38,7 @@ HUD em canvas 2D por cima do WebGL. Menus em HTML. O CSS fica todo no `index.htm
 - Textos curtos em pt-BR. O jogador nunca deve depender só de cor: usar também ícone ou nome.
 - Todo menu precisa funcionar só com o controle. `npm run test:menus` confere em 5 tamanhos de tela.
 - Nada de criar objetos à toa dentro de `tick` e `draw`.
-- O código está compacto, com linhas longas. Um formatador (Prettier, por exemplo) é um bom primeiro commit separado.
+- Formatação com Prettier (`.prettierrc`): rodar `npm run format` antes de cada commit.
 
 ## Testes
 

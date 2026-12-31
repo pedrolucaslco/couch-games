@@ -9,14 +9,25 @@ import { chromium } from 'playwright';
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript' };
 
-export const servidor = () => new Promise((ok) => {
-  const s = http.createServer(async (req, res) => {
-    const nome = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\\\])+/, '') || 'index.html';
-    if (nome.startsWith('..')) return res.writeHead(403).end();
-    try { res.writeHead(200, { 'content-type': TIPO[extname(nome)] || 'application/octet-stream' }).end(await readFile(join(RAIZ, nome))); }
-    catch { if (!res.headersSent) res.writeHead(404); res.end(); }
-  }).listen(0, () => ok(s));
-});
+export const servidor = () =>
+  new Promise((ok) => {
+    const s = http
+      .createServer(async (req, res) => {
+        const nome =
+          normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\\\])+/, '') ||
+          'index.html';
+        if (nome.startsWith('..')) return res.writeHead(403).end();
+        try {
+          res
+            .writeHead(200, { 'content-type': TIPO[extname(nome)] || 'application/octet-stream' })
+            .end(await readFile(join(RAIZ, nome)));
+        } catch {
+          if (!res.headersSent) res.writeHead(404);
+          res.end();
+        }
+      })
+      .listen(0, () => ok(s));
+  });
 
 export async function abrir({ largura = 1280, altura = 720, q = 0.3 } = {}) {
   const s = await servidor();
@@ -28,10 +39,21 @@ export async function abrir({ largura = 1280, altura = 720, q = 0.3 } = {}) {
   const erros = [];
   p.on('pageerror', (e) => erros.push(e.message));
   await p.route(/googleapis|gstatic/, (r) => r.abort());
-  await p.addInitScript((q) => { window.__test = 1; window.__q = q; window.__pads = []; }, q);
+  await p.addInitScript((q) => {
+    window.__test = 1;
+    window.__q = q;
+    window.__pads = [];
+  }, q);
   await p.goto(`http://localhost:${s.address().port}/`);
   await p.waitForFunction(() => typeof LV !== 'undefined' && state === 'hub' && CUR);
-  return { p, erros, fechar: async () => { await nav.close(); s.close(); } };
+  return {
+    p,
+    erros,
+    fechar: async () => {
+      await nav.close();
+      s.close();
+    },
+  };
 }
 
 let falhas = 0;
@@ -39,4 +61,7 @@ export const confere = (nome, passou, detalhe = '') => {
   console.log(`${passou ? 'ok   ' : 'FALHA'} ${nome}${passou ? '' : ' ' + JSON.stringify(detalhe)}`);
   if (!passou) falhas++;
 };
-export const fim = () => { console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo'); process.exitCode = falhas ? 1 : 0; };
+export const fim = () => {
+  console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo');
+  process.exitCode = falhas ? 1 : 0;
+};
